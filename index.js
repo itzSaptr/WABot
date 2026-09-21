@@ -230,44 +230,60 @@ class NewspaperBot {
 
     async cmdInvoice(msg, text, sender) {
         console.log(`[DEBUG] inside cmdInvoice. Matching regex...`);
-        const match = text.match(/^!inv(?:oice)?\s+(\+?\d+)\s+["'“”‘’]([^"'“”‘’]+)["'“”‘’]\s+(\d{1,2})(?:\s+(.+))?$/i);
+        const match = text.match(/^!inv(?:oice)?\s+(\+?\d+)\s+["'“”‘’]([^"'“”‘’]+)["'“”‘’]\s+([\d+]+)(?:\s+(.+))?$/i);
         const { config, customers, papers } = loadData();
         const adminJid = this.formatPhoneToJid(config.admin_number);
 
         if (!match) {
             console.log(`[DEBUG] Regex match failed! Sending format error to user.`);
-            return this.sock.sendMessage(adminJid, { text: "Format: !inv <phone> \"<papers>\" <month> [skip_days]" });
+            return this.sock.sendMessage(adminJid, { text: "Format: !inv <phone> \"<papers>\" <month or 8+9+10> [skip_days]" });
         }
 
         console.log(`[DEBUG] Regex match success.`);
         const phone = match[1];
         const subs = match[2].split(',').map(s => s.trim());
-        const month = parseInt(match[3]);
+        const monthsRaw = match[3].split('+').map(m => parseInt(m.trim())).filter(m => m >= 1 && m <= 12);
         const skipStr = match[4] || '';
         const skips = skipStr ? skipStr.split(',').map(s => s.trim()) : [];
         const year = new Date().getFullYear();
+        const MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-        if (month < 1 || month > 12) {
-            console.log(`[DEBUG] Month invalid: ${month}`);
-            return this.sock.sendMessage(adminJid, { text: "Invalid month." });
+        if (monthsRaw.length === 0) {
+            return this.sock.sendMessage(adminJid, { text: "Invalid month. Use a number 1-12 or combine like 8+9+10." });
         }
 
+        console.log(`[DEBUG] Months: ${monthsRaw.join(', ')}`);
         console.log(`[DEBUG] Loading data for calculateBill...`);
         const customer = customers.find(c => c.phone.includes(phone));
         const name = customer ? customer.name : "Customer";
         const prevBal = customer ? (customer.balance || 0) : 0;
         
         console.log(`[DEBUG] Customer: ${name}. PrevBal: ${prevBal}`);
-        const currentBill = calculateBill({ subscriptions: subs, skip_days: skips }, papers, year, month);
+        
+        let currentBill = 0;
+        for (const m of monthsRaw) {
+            const monthBill = calculateBill({ subscriptions: subs, skip_days: skips }, papers, year, m);
+            console.log(`[DEBUG] Month ${m} (${MONTH_NAMES[m]}): Rs.${monthBill}`);
+            currentBill += monthBill;
+        }
+
         const totalDue = currentBill + prevBal;
-        console.log(`[DEBUG] Calculated currentBill: ${currentBill}. TotalDue: ${totalDue}`);
+        console.log(`[DEBUG] Combined currentBill: ${currentBill}. TotalDue: ${totalDue}`);
 
         if (totalDue <= 0) {
             console.log(`[DEBUG] Total due is 0. Aborting.`);
             return this.sock.sendMessage(adminJid, { text: `Total due is 0 for ${name}.` });
         }
 
-        const monthName = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][month];
+        // Build month label: single month or range like "August - October 2026"
+        let monthName;
+        if (monthsRaw.length === 1) {
+            monthName = MONTH_NAMES[monthsRaw[0]];
+        } else {
+            const sorted = [...monthsRaw].sort((a, b) => a - b);
+            monthName = `${MONTH_NAMES[sorted[0]]} - ${MONTH_NAMES[sorted[sorted.length - 1]]}`;
+        }
+
         const jid = this.formatPhoneToJid(phone);
         const upi = buildUpiLink(totalDue, config.upi_id, config.merchant_name);
 
