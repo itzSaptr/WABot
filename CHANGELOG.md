@@ -10,6 +10,7 @@ All notable changes to WABot are documented here.
 - Replaced procedural script with a fully object-oriented `NewspaperBot` class for clean separation of concerns and easier future maintenance.
 
 ### ✨ New Features
+- **Multi-month billing** — `!inv` now supports `+` syntax (e.g. `!inv 988... "TT" 8+9+10`) to calculate and combine multiple months into a single invoice.
 - **`!restart` command** — Admin can remotely restart the bot process via WhatsApp without needing server access.
 - **`onWhatsApp()` pre-flight check** — Before sending any invoice, the bot now verifies the destination number is actually registered on WhatsApp. If not, the admin receives an `❌ Number is NOT on WhatsApp` notice and the send is aborted cleanly.
 - **Full `sendResult` status logging** — The bot now logs the raw status code and message ID returned by the WhatsApp server after every `sendMessage` call, making delivery failures immediately visible in logs.
@@ -20,7 +21,7 @@ All notable changes to WABot are documented here.
 - **`!remind` command** — Admin can manually trigger the reminder blast at any time without waiting for the scheduled cron.
 
 ### 🛠 Fixes & Improvements
-- Hard-routed all admin confirmations to `admin_number` (via `formatPhoneToJid`) instead of the raw sender JID, which was silently dropping messages when the command was sent from a `@lid` linked device.
+- Hard-routed all admin confirmations for `!inv` and `!paid` to `admin_number` (via `formatPhoneToJid`) instead of the raw sender JID, which was silently dropping messages when the commands were sent from a `@lid` linked device.
 - Added `mimetype: 'image/jpeg'` to all image payloads to prevent silent client-side rendering drops.
 - Improved connection restart logic: code `405` now clears the corrupted auth session before reconnecting; `loggedOut` wipes `auth_info_baileys` and restarts fresh.
 - `calculateBill` now correctly handles both flat-rate papers and objects with `weekday`/`Saturday`/`Sunday` pricing.
