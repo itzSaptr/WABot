@@ -333,11 +333,14 @@ class NewspaperBot {
     }
 
     async cmdPaid(args, sender) {
-        if (args.length < 3) return this.sock.sendMessage(sender, { text: "Format: !paid <phone> <amount>" });
+        const { config } = loadData();
+        const adminJid = this.formatPhoneToJid(config.admin_number);
+
+        if (args.length < 3) return this.sock.sendMessage(adminJid, { text: "Format: !paid <phone> <amount>" });
         
         const phone = args[1];
         const amt = parseFloat(args[2]);
-        if (isNaN(amt)) return this.sock.sendMessage(sender, { text: "Invalid amount." });
+        if (isNaN(amt)) return this.sock.sendMessage(adminJid, { text: "Invalid amount." });
 
         let { customers } = loadData();
         let found = false;
@@ -348,13 +351,13 @@ class NewspaperBot {
                 saveCustomers(customers);
                 logTransaction(c.name, c.phone, "Payment", amt.toFixed(2), c.balance.toFixed(2));
                 
-                await this.sock.sendMessage(sender, { text: `✅ Logged ₹${amt} for ${c.name}. Bal: ₹${c.balance.toFixed(2)}` });
-                await this.sendNotifyParents(`🔔 *Payment:* ₹${amt} logged for ${c.name}. Bal: ₹${c.balance.toFixed(2)}`);
+                await this.sock.sendMessage(adminJid, { text: `✅ Logged Rs.${amt} for ${c.name}. New balance: Rs.${c.balance.toFixed(2)}` });
+                await this.sendNotifyParents(`Payment: Rs.${amt} logged for ${c.name}. Balance: Rs.${c.balance.toFixed(2)}`);
                 found = true;
                 break;
             }
         }
-        if (!found) await this.sock.sendMessage(sender, { text: `❌ Customer not found.` });
+        if (!found) await this.sock.sendMessage(adminJid, { text: `❌ Customer not found for number: ${phone}` });
     }
 
     async runMonthlyBilling() {
