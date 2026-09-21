@@ -1,0 +1,210 @@
+[
+  {
+    "name": "Parmar Hard Wear",
+    "phone": "+919418011592",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Bablu",
+    "phone": "+919816585882",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Minhas",
+    "phone": "+919418219096",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Seva Sadan",
+    "phone": "+917018732173",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Dimple",
+    "phone": "+919418184574",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Bittu",
+    "phone": "+916230482823",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Rakesh Sharma",
+    "phone": "+918219146369",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Jai Trader",
+    "phone": "+919418033800",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Thekka",
+    "phone": "+919015075150",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Onkar",
+    "phone": "+919805403604",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Sanjay Sharma",
+    "phone": "+919418479616",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Nitin Tailor",
+    "phone": "+917018886704",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Parmar kariana Stor",
+    "phone": "+919816582610",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Usha clinic",
+    "phone": "+919418390488",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Kapoor Jwellers",
+    "phone": "+9194559070377",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Sharma PHOTOGRAPHER",
+    "phone": "+919816472474",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Deena Nath",
+    "phone": "+919418961571",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Bidhi Chand",
+    "phone": "+919816633170",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Fancy cloth House",
+    "phone": "+919872692756",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Sunny Sharma",
+    "phone": "+919805423238",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Vickey Walia",
+    "phone": "+917018618202",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Sanjoy Sood",
+    "phone": "+919805264531",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Mohan Radio",
+    "phone": "+918894966824",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Bakery",
+    "phone": "+917591000136",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Hunny chouhan",
+    "phone": "+919816133199",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Raju Walia",
+    "phone": "+919816372181",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "B.K. Medical Store",
+    "phone": "+918219649939",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Karan Book stall",
+    "phone": "+919418231531",
+    "subscriptions": [],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Test Customer",
+    "phone": "+919882218035",
+    "subscriptions": [
+      "TT",
+      "TH"
+    ],
+    "skip_days": [
+      "saturday"
+    ],
+    "balance": 0
+  }
+]

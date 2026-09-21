@@ -1,0 +1,62 @@
+{
+  "ET": {
+    "name": "Economic Times",
+    "weekday": 10,
+    "Saturday": 10,
+    "Sunday": 10
+  },
+  "TOI": {
+    "name": "Times of India",
+    "weekday": 5,
+    "Saturday": 5,
+    "Sunday": 5
+  },
+  "TH": {
+    "name": "The Hindu",
+    "weekday": 12,
+    "Saturday": 15,
+    "Sunday": 15
+  },
+  "IE": {
+    "name": "Indian Express",
+    "weekday": 6,
+    "Saturday": 7,
+    "Sunday": 7
+  },
+  "TT": {
+    "name": "The Tribune",
+    "weekday": 6,
+    "Saturday": 7,
+    "Sunday": 7
+  },
+  "PK": {
+    "name": "Punjab Kesari",
+    "weekday": 5,
+    "Saturday": 5,
+    "Sunday": 5
+  },
+  "AU": {
+    "name": "Amar Ujala",
+    "weekday": 5,
+    "Saturday": 5,
+    "Sunday": 5
+  },
+  "DH": {
+    "name": "Divya Himachal",
+    "weekday": 5,
+    "Saturday": 6,
+    "Sunday": 5
+  },
+  "DJ": {
+    "name": "Danik Jagran",
+    "weekday": 5,
+    "Saturday": 5,
+    "Sunday": 5
+  },
+  "DB": {
+    "name": "Danik Bhaskar",
+    "weekday": 5,
+    "Saturday": 5,
+    "Sunday": 5
+  }
+}

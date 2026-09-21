@@ -1,0 +1,13 @@
+{
+  "admin_number": "8894072411",
+  "parent_number_1": "9882218035",
+  "parent_number_2": "9816558782",
+  "allowed_lids": ["227332769980587"],
+  "bill_date": 1,
+  "reminder_date": 10,
+  "upi_id": "paytmqr5yku4b@ptys",
+  "merchant_name": "Raman Newspaper Agency",
+  "qr_image_path": "./qr.jpg",
+  "message_template": "Hello {name},\nHere is your newspaper bill from Raman Newspaper Agency.\n📅 Billing Cycle: {monthName} {year}\n💰 Total Amount Due: ₹{total_due}\n💳 Payment Method (UPI): {upi_id}\n🔗 Payment Link: {upi_link}\n\n📸 Please send a screenshot of your successful payment so we can update our records.\n(Note: This is an automated message. Please reply back to this chat if you need any assistance!)\n\n\nनमस्ते {name},\nयह रमन न्यूज़पेपर एजेंसी की ओर से आपका बिल है।\n\n📅 बिलिंग माह: {monthName} {year}\n💰 कुल देय राशि: ₹{total_due}\n💳 भुगतान माध्यम (UPI): {upi_id}\n🔗 भुगतान लिंक: {upi_link}\n\n📸 कृपया भुगतान पूरा होने के बाद एक स्क्रीनशॉट भेजें ताकि हम अपना रिकॉर्ड अपडेट कर सकें।\n\n(नोट: यह एक स्वचालित संदेश है। यदि आपको किसी भी प्रकार की सहायता चाहिए, तो कृपया इस संदेश का उत्तर दें!)",
+  "reminder_template": "Hello {name},\nThis is a gentle reminder that you have an outstanding newspaper bill of *₹{total_due}*.\n\n💳 Payment Method (UPI): {upi_id}\n🔗 Payment Link: {upi_link}\n\nIf you have already paid, please ignore this message or reply with a screenshot.\nThank you!\n\n\nनमस्ते {name},\nयह एक अनुस्मारक (reminder) है कि आपका न्यूज़पेपर बिल *₹{total_due}* बकाया है।\n\n💳 भुगतान माध्यम (UPI): {upi_id}\n🔗 भुगतान लिंक: {upi_link}\n\nयदि आप पहले ही भुगतान कर चुके हैं, तो कृपया इस संदेश को अनदेखा करें या स्क्रीनशॉट भेजें।\nधन्यवाद!"
+}
