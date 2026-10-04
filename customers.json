@@ -1,197 +1,331 @@
 [
   {
-    "name": "Parmar Hard Wear",
+    "name": "Parmar Hardware",
     "phone": "+919418011592",
-    "subscriptions": [],
+    "subscriptions": [
+      "AU",
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "Bablu",
+    "name": "Kabuki Parmar",
     "phone": "+919816585882",
-    "subscriptions": [],
+    "subscriptions": [
+      "AU"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Minhas",
     "phone": "+919418219096",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Seva Sadan",
     "phone": "+917018732173",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Dimple",
     "phone": "+919418184574",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Bittu",
     "phone": "+916230482823",
-    "subscriptions": [],
+    "subscriptions": [
+      "DH"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Rakesh Sharma",
     "phone": "+918219146369",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Jai Trader",
     "phone": "+919418033800",
-    "subscriptions": [],
+    "subscriptions": [
+      "AU",
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Thekka",
-    "phone": "+919015075150",
-    "subscriptions": [],
+    "phone": "+919015075130",
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Onkar",
-    "phone": "+919805403604",
-    "subscriptions": [],
+    "phone": "+919805403609",
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Sanjay Sharma",
     "phone": "+919418479616",
-    "subscriptions": [],
+    "subscriptions": [
+      "AU",
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Nitin Tailor",
     "phone": "+917018886704",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "Parmar kariana Stor",
+    "name": "Parmar Kariana Store",
     "phone": "+919816582610",
-    "subscriptions": [],
+    "subscriptions": [
+      "AU"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "Usha clinic",
+    "name": "Usha Clinc",
     "phone": "+919418390488",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "Kapoor Jwellers",
-    "phone": "+9194559070377",
-    "subscriptions": [],
+    "name": "Kapoor Jweller",
+    "phone": "+919418687796",
+    "subscriptions": [
+      "AU"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "Sharma PHOTOGRAPHER",
+    "name": "Sharma Photographer",
     "phone": "+919816472474",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Deena Nath",
     "phone": "+919418961571",
-    "subscriptions": [],
+    "subscriptions": [
+      "AU"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Bidhi Chand",
     "phone": "+919816633170",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "Fancy cloth House",
+    "name": "Fancy Cloth House",
     "phone": "+919872692756",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Sunny Sharma",
     "phone": "+919805423238",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Vickey Walia",
     "phone": "+917018618202",
-    "subscriptions": [],
+    "subscriptions": [
+      "DH"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "Sanjoy Sood",
+    "name": "Sanjay Sood",
     "phone": "+919805264531",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Mohan Radio",
     "phone": "+918894966824",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Bakery",
     "phone": "+917591000136",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "Hunny chouhan",
+    "name": "Hunny Chouhan",
     "phone": "+919816133199",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
     "name": "Raju Walia",
     "phone": "+919816372181",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "B.K. Medical Store",
+    "name": "BK Medical Store",
     "phone": "+918219649939",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
   {
-    "name": "Karan Book stall",
+    "name": "Karan Book Stall",
     "phone": "+919418231531",
-    "subscriptions": [],
+    "subscriptions": [
+      "PK"
+    ],
+    "skip_days": [
+      "Sunday"
+    ],
+    "balance": 0
+  },
+  {
+    "name": "Arogya medical store",
+    "phone": "+919625760002",
+    "subscriptions": [
+      "PK"
+    ],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Civil Supply",
+    "phone": "+919418854001",
+    "subscriptions": [
+      "PK"
+    ],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Shakti NIC",
+    "phone": "+919418221036",
+    "subscriptions": [
+      "TT"
+    ],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Radimate",
+    "phone": "+919736568257",
+    "subscriptions": [
+      "PK"
+    ],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Dali Singh",
+    "phone": "+917876229167",
+    "subscriptions": [
+      "TT",
+      "DH"
+    ],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "K.C. Walia",
+    "phone": "+919816199674",
+    "subscriptions": [
+      "DH"
+    ],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Anil Sood",
+    "phone": "+919418033915",
+    "subscriptions": [
+      "PK"
+    ],
+    "skip_days": [],
+    "balance": 0
+  },
+  {
+    "name": "Jagat Medical Store",
+    "phone": "+918219635396",
+    "subscriptions": [
+      "PK"
+    ],
     "skip_days": [],
     "balance": 0
   },
@@ -205,6 +339,6 @@
     "skip_days": [
       "saturday"
     ],
-    "balance": 0
+    "balance": 986
   }
 ]
