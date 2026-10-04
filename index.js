@@ -200,19 +200,19 @@ class NewspaperBot {
             await this.cmdInvoice(msg, text, sender);
             console.log(`[DEBUG] cmdInvoice finished.`);
         } else if (cmd === '!paid') {
-            await this.cmdPaid(msg, args, sender);
+            await this.cmdPaid(args, sender);
         } else if (cmd === '!remind') {
-            await this.sock.sendMessage(adminJid, { text: "Starting manual reminder blast..." }, { quoted: msg });
+            await this.sock.sendMessage(adminJid, { text: "Starting manual reminder blast..." });
             await this.runReminders();
-            await this.sock.sendMessage(adminJid, { text: "Manual reminder blast complete." }, { quoted: msg });
+            await this.sock.sendMessage(adminJid, { text: "Manual reminder blast complete." });
         } else if (cmd === '!report') {
             if (fs.existsSync('ledger.csv')) {
-                await this.sock.sendMessage(adminJid, { document: { url: './ledger.csv' }, mimetype: 'text/csv', fileName: 'ledger.csv' }, { quoted: msg });
+                await this.sock.sendMessage(adminJid, { document: fs.readFileSync('./ledger.csv'), mimetype: 'text/csv', fileName: 'ledger.csv' });
             } else {
-                await this.sock.sendMessage(adminJid, { text: "Ledger is empty/missing." }, { quoted: msg });
+                await this.sock.sendMessage(adminJid, { text: "Ledger is empty/missing." });
             }
         } else if (cmd === '!restart') {
-            await this.sock.sendMessage(adminJid, { text: "🔄 Restarting bot..." }, { quoted: msg });
+            await this.sock.sendMessage(adminJid, { text: "🔄 Restarting bot..." });
             setTimeout(() => process.exit(0), 1500);
         }
     }
@@ -236,7 +236,7 @@ class NewspaperBot {
 
         if (!match) {
             console.log(`[DEBUG] Regex match failed! Sending format error to user.`);
-            return this.sock.sendMessage(adminJid, { text: "Format: !inv <phone> \"<papers>\" <month or 8+9+10> [skip_days]" }, { quoted: msg });
+            return this.sock.sendMessage(adminJid, { text: "Format: !inv <phone> \"<papers>\" <month or 8+9+10> [skip_days]" });
         }
 
         console.log(`[DEBUG] Regex match success.`);
@@ -249,7 +249,7 @@ class NewspaperBot {
         const MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
         if (monthsRaw.length === 0) {
-            return this.sock.sendMessage(adminJid, { text: "Invalid month. Use a number 1-12 or combine like 8+9+10." }, { quoted: msg });
+            return this.sock.sendMessage(adminJid, { text: "Invalid month. Use a number 1-12 or combine like 8+9+10." });
         }
 
         console.log(`[DEBUG] Months: ${monthsRaw.join(', ')}`);
@@ -272,7 +272,7 @@ class NewspaperBot {
 
         if (totalDue <= 0) {
             console.log(`[DEBUG] Total due is 0. Aborting.`);
-            return this.sock.sendMessage(adminJid, { text: `Total due is 0 for ${name}.` }, { quoted: msg });
+            return this.sock.sendMessage(adminJid, { text: `Total due is 0 for ${name}.` });
         }
 
         // Build month label: single month or range like "August - October 2026"
@@ -348,15 +348,15 @@ class NewspaperBot {
         }
     }
 
-    async cmdPaid(msg, args, sender) {
+    async cmdPaid(args, sender) {
         const { config } = loadData();
         const adminJid = this.formatPhoneToJid(config.admin_number);
 
-        if (args.length < 3) return this.sock.sendMessage(adminJid, { text: "Format: !paid <phone> <amount>" }, { quoted: msg });
+        if (args.length < 3) return this.sock.sendMessage(adminJid, { text: "Format: !paid <phone> <amount>" });
         
         const phone = args[1];
         const amt = parseFloat(args[2]);
-        if (isNaN(amt)) return this.sock.sendMessage(adminJid, { text: "Invalid amount." }, { quoted: msg });
+        if (isNaN(amt)) return this.sock.sendMessage(adminJid, { text: "Invalid amount." });
 
         let { customers } = loadData();
         let found = false;
@@ -367,13 +367,13 @@ class NewspaperBot {
                 saveCustomers(customers);
                 logTransaction(c.name, c.phone, "Payment", amt.toFixed(2), c.balance.toFixed(2));
                 
-                await this.sock.sendMessage(adminJid, { text: `✅ Logged Rs.${amt} for ${c.name}. New balance: Rs.${c.balance.toFixed(2)}` }, { quoted: msg });
+                await this.sock.sendMessage(adminJid, { text: `✅ Logged Rs.${amt} for ${c.name}. New balance: Rs.${c.balance.toFixed(2)}` });
                 await this.sendNotifyParents(`Payment: Rs.${amt} logged for ${c.name}. Balance: Rs.${c.balance.toFixed(2)}`);
                 found = true;
                 break;
             }
         }
-        if (!found) await this.sock.sendMessage(adminJid, { text: `❌ Customer not found for number: ${phone}` }, { quoted: msg });
+        if (!found) await this.sock.sendMessage(adminJid, { text: `❌ Customer not found for number: ${phone}` });
     }
 
     async runMonthlyBilling() {
