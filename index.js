@@ -466,6 +466,16 @@ class NewspaperBot {
         }
     }
 }
+// Global crash handlers - prevent the process from dying on stray errors
+process.on('uncaughtException', (err) => {
+    console.error('[CRASH GUARD] Uncaught Exception:', err.message);
+    console.error(err.stack);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('[CRASH GUARD] Unhandled Rejection at:', promise);
+    console.error('[CRASH GUARD] Reason:', reason);
+});
 
 // Start the bot
 new NewspaperBot().start();
