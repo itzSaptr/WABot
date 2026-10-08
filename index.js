@@ -214,6 +214,42 @@ class NewspaperBot {
         } else if (cmd === '!restart') {
             await this.sock.sendMessage(adminJid, { text: "🔄 Restarting bot..." });
             setTimeout(() => process.exit(0), 1500);
+        } else if (cmd === '!help') {
+            const { customers } = loadData();
+            const activeCount = customers.filter(c => (c.subscriptions || []).length > 0).length;
+            const helpText = `*Raman Newspaper Agency Bot*
+_${customers.length} customers (${activeCount} with active subscriptions)_
+
+*Commands:*
+
+*!inv* <phone> "<papers>" <month> [skip_days]
+Send a custom invoice to a customer.
+  phone: 10-digit number
+  papers: comma-separated codes (TT, PK, AU, DH, etc.)
+  month: 1-12 or combine with + (e.g. 8+9+10)
+  skip_days: optional, e.g. sunday or 2026-10-15
+
+_Examples:_
+!inv 9882218035 "TT,TH" 10
+!inv 9882218035 "PK" 8+9+10 sunday
+!inv 9418011592 "AU,PK" 10 saturday,sunday
+
+*!paid* <phone> <amount>
+Log a payment and reduce balance.
+_Example:_ !paid 9882218035 500
+
+*!remind*
+Manually send reminder messages to all customers with outstanding balances.
+
+*!report*
+Get the ledger.csv file with all transaction history.
+
+*!restart*
+Restart the bot process remotely.
+
+*!help*
+Show this message.`;
+            await this.sock.sendMessage(adminJid, { text: helpText });
         }
     }
 
