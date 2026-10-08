@@ -72,6 +72,8 @@ class NewspaperBot {
     constructor() {
         this.sock = null;
         this.WAIT_TIME = 15000;
+        this.reconnectAttempt = 0;
+        this.cronScheduled = false;
         this.setupHttpServer();
         this.initLedger();
     }
@@ -91,6 +93,24 @@ class NewspaperBot {
     }
 
     async start() {
+        // Schedule cron jobs only once
+        if (!this.cronScheduled) {
+            this.scheduleJobs();
+            this.cronScheduled = true;
+        }
+        await this.connect();
+    }
+
+    async connect() {
+        // Clean up old socket before creating a new one
+        if (this.sock) {
+            try {
+                this.sock.ev.removeAllListeners();
+                this.sock.end();
+            } catch (e) { /* ignore cleanup errors */ }
+            this.sock = null;
+        }
+
         const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
         const { version } = await fetchLatestBaileysVersion();
         
@@ -99,14 +119,14 @@ class NewspaperBot {
             auth: state,
             logger: pino({ level: 'silent' }),
             browser: Browsers.macOS('Desktop'),
-            syncFullHistory: false
+            syncFullHistory: false,
+            connectTimeoutMs: 60000,
+            keepAliveIntervalMs: 30000
         });
 
         this.sock.ev.on('creds.update', saveCreds);
         this.sock.ev.on('connection.update', (update) => this.handleConnectionUpdate(update));
         this.sock.ev.on('messages.upsert', (m) => this.handleMessages(m));
-        
-        this.scheduleJobs();
     }
 
     scheduleJobs() {
@@ -128,20 +148,25 @@ class NewspaperBot {
             const code = error?.output?.statusCode;
             console.log(`Connection dropped. Code: ${code}. Reason: ${error?.message || 'Unknown'}`);
             
+            // Calculate backoff delay: 3s, 6s, 12s, 24s, max 60s
+            const baseDelay = code === 405 ? 20000 : 3000;
+            const delay = Math.min(baseDelay * Math.pow(2, this.reconnectAttempt), 60000);
+            this.reconnectAttempt++;
+            console.log(`Reconnecting in ${delay / 1000}s (attempt ${this.reconnectAttempt})...`);
+
             if (code === 405) {
                 if (fs.existsSync('auth_info_baileys/creds.json')) {
                     console.log('Clearing corrupted auth session...');
                     fs.rmSync('auth_info_baileys', { recursive: true, force: true });
                 }
-                setTimeout(() => this.start(), 20000);
-            } else if (code !== DisconnectReason.loggedOut) {
-                setTimeout(() => this.start(), 3000);
-            } else {
+            } else if (code === DisconnectReason.loggedOut) {
                 console.log('Logged out. Restarting fresh...');
                 if (fs.existsSync('auth_info_baileys')) fs.rmSync('auth_info_baileys', { recursive: true, force: true });
-                setTimeout(() => this.start(), 3000);
             }
+
+            setTimeout(() => this.connect(), delay);
         } else if (connection === 'open') {
+            this.reconnectAttempt = 0; // Reset backoff on successful connection
             console.log('Bot is online and ready.');
         }
     }
