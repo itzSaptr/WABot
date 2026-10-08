@@ -219,25 +219,26 @@ class NewspaperBot {
 
         const { config } = loadData();
         const adminJid = this.formatPhoneToJid(config.admin_number);
+        const replyJid = sender.includes('@lid') ? adminJid : sender;
 
         if (['!inv', '!invoice'].includes(cmd)) {
             console.log(`[DEBUG] Routing to cmdInvoice...`);
-            await this.cmdInvoice(msg, text, sender);
+            await this.cmdInvoice(msg, text, sender, replyJid);
             console.log(`[DEBUG] cmdInvoice finished.`);
         } else if (cmd === '!paid') {
-            await this.cmdPaid(args, sender);
+            await this.cmdPaid(args, sender, replyJid);
         } else if (cmd === '!remind') {
-            await this.sock.sendMessage(adminJid, { text: "Starting manual reminder blast..." });
+            await this.sock.sendMessage(replyJid, { text: "Starting manual reminder blast..." });
             await this.runReminders();
-            await this.sock.sendMessage(adminJid, { text: "Manual reminder blast complete." });
+            await this.sock.sendMessage(replyJid, { text: "Manual reminder blast complete." });
         } else if (cmd === '!report') {
             if (fs.existsSync('ledger.csv')) {
-                await this.sock.sendMessage(adminJid, { document: fs.readFileSync('./ledger.csv'), mimetype: 'text/csv', fileName: 'ledger.csv' });
+                await this.sock.sendMessage(replyJid, { document: fs.readFileSync('./ledger.csv'), mimetype: 'text/csv', fileName: 'ledger.csv' });
             } else {
-                await this.sock.sendMessage(adminJid, { text: "Ledger is empty/missing." });
+                await this.sock.sendMessage(replyJid, { text: "Ledger is empty/missing." });
             }
         } else if (cmd === '!restart') {
-            await this.sock.sendMessage(adminJid, { text: "🔄 Restarting bot..." });
+            await this.sock.sendMessage(replyJid, { text: "🔄 Restarting bot..." });
             setTimeout(() => process.exit(0), 1500);
         } else if (cmd === '!help') {
             const { customers } = loadData();
@@ -274,7 +275,7 @@ Restart the bot process remotely.
 
 *!help*
 Show this message.`;
-            await this.sock.sendMessage(adminJid, { text: helpText });
+            await this.sock.sendMessage(replyJid, { text: helpText });
         }
     }
 
@@ -289,15 +290,14 @@ Show this message.`;
         if (config.parent_number_2) await this.sock.sendMessage(this.formatPhoneToJid(config.parent_number_2), { text: msgText }).catch(()=>{});
     }
 
-    async cmdInvoice(msg, text, sender) {
+    async cmdInvoice(msg, text, sender, replyJid) {
         console.log(`[DEBUG] inside cmdInvoice. Matching regex...`);
         const match = text.match(/^!inv(?:oice)?\s+(\+?\d+)\s+["'“”‘’]([^"'“”‘’]+)["'“”‘’]\s+([\d+]+)(?:\s+(.+))?$/i);
         const { config, customers, papers } = loadData();
-        const adminJid = this.formatPhoneToJid(config.admin_number);
 
         if (!match) {
             console.log(`[DEBUG] Regex match failed! Sending format error to user.`);
-            return this.sock.sendMessage(adminJid, { text: "Format: !inv <phone> \"<papers>\" <month or 8+9+10> [skip_days]" });
+            return this.sock.sendMessage(replyJid, { text: "Format: !inv <phone> \"<papers>\" <month or 8+9+10> [skip_days]" });
         }
 
         console.log(`[DEBUG] Regex match success.`);
@@ -310,7 +310,7 @@ Show this message.`;
         const MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
         if (monthsRaw.length === 0) {
-            return this.sock.sendMessage(adminJid, { text: "Invalid month. Use a number 1-12 or combine like 8+9+10." });
+            return this.sock.sendMessage(replyJid, { text: "Invalid month. Use a number 1-12 or combine like 8+9+10." });
         }
 
         console.log(`[DEBUG] Months: ${monthsRaw.join(', ')}`);
@@ -333,7 +333,7 @@ Show this message.`;
 
         if (totalDue <= 0) {
             console.log(`[DEBUG] Total due is 0. Aborting.`);
-            return this.sock.sendMessage(adminJid, { text: `Total due is 0 for ${name}.` });
+            return this.sock.sendMessage(replyJid, { text: `Total due is 0 for ${name}.` });
         }
 
         // Build month label: single month or range like "August - October 2026"
@@ -374,8 +374,7 @@ Show this message.`;
             const [onWA] = await this.sock.onWhatsApp(jid);
             console.log(`[DEBUG] onWhatsApp result for ${jid}: ${JSON.stringify(onWA)}`);
             if (!onWA || !onWA.exists) {
-                const adminJid = this.formatPhoneToJid(config.admin_number);
-                await this.sock.sendMessage(adminJid, { text: `❌ Number ${phone} is NOT on WhatsApp. Message not sent.` }).catch(()=>{});
+                await this.sock.sendMessage(replyJid, { text: `❌ Number ${phone} is NOT on WhatsApp. Message not sent.` }).catch(()=>{});
                 console.log(`[DEBUG] Number ${jid} does not exist on WhatsApp. Aborting.`);
                 return;
             }
@@ -395,29 +394,26 @@ Show this message.`;
                 logTransaction(name, phone, `Custom Invoice (${monthName})`, currentBill.toFixed(2), totalDue.toFixed(2));
             }
             
-            const adminJid = this.formatPhoneToJid(config.admin_number);
-            await this.sock.sendPresenceUpdate('composing', adminJid).catch(()=>{});
+            await this.sock.sendPresenceUpdate('composing', replyJid).catch(()=>{});
             await new Promise(r => setTimeout(r, 1000));
             
-            console.log(`[DEBUG] Awaiting confirmation sendMessage to ${adminJid}...`);
-            const confirmResult = await this.sock.sendMessage(adminJid, { text: `✅ Invoice sent to ${name} (${phone}) for ₹${totalDue.toFixed(2)}\nStatus: ${sendResult?.status} | MsgId: ${sendResult?.key?.id}` }, { quoted: msg });
+            console.log(`[DEBUG] Awaiting confirmation sendMessage to ${replyJid}...`);
+            const confirmResult = await this.sock.sendMessage(replyJid, { text: `✅ Invoice sent to ${name} (${phone}) for ₹${totalDue.toFixed(2)}\nStatus: ${sendResult?.status} | MsgId: ${sendResult?.key?.id}` }, { quoted: msg });
             console.log(`[DEBUG] Confirmation result: ${JSON.stringify(confirmResult?.status)}}`);
         } catch (e) {
             console.log(`[DEBUG] Error inside try-catch: ${e.message}`);
-            const adminJid = this.formatPhoneToJid(config.admin_number);
-            await this.sock.sendMessage(adminJid, { text: `❌ Failed sending to ${phone}: ${e.message}` }, { quoted: msg }).catch(()=>{});
+            await this.sock.sendMessage(replyJid, { text: `❌ Failed sending to ${phone}: ${e.message}` }, { quoted: msg }).catch(()=>{});
         }
     }
 
-    async cmdPaid(args, sender) {
+    async cmdPaid(args, sender, replyJid) {
         const { config } = loadData();
-        const adminJid = this.formatPhoneToJid(config.admin_number);
 
-        if (args.length < 3) return this.sock.sendMessage(adminJid, { text: "Format: !paid <phone> <amount>" });
+        if (args.length < 3) return this.sock.sendMessage(replyJid, { text: "Format: !paid <phone> <amount>" });
         
         const phone = args[1];
         const amt = parseFloat(args[2]);
-        if (isNaN(amt)) return this.sock.sendMessage(adminJid, { text: "Invalid amount." });
+        if (isNaN(amt)) return this.sock.sendMessage(replyJid, { text: "Invalid amount." });
 
         let { customers } = loadData();
         let found = false;
@@ -428,13 +424,14 @@ Show this message.`;
                 saveCustomers(customers);
                 logTransaction(c.name, c.phone, "Payment", amt.toFixed(2), c.balance.toFixed(2));
                 
-                await this.sock.sendMessage(adminJid, { text: `✅ Logged Rs.${amt} for ${c.name}. New balance: Rs.${c.balance.toFixed(2)}` });
+                await this.sock.sendMessage(replyJid, { text: `✅ Logged Rs.${amt} for ${c.name}. New balance: Rs.${c.balance.toFixed(2)}` });
                 await this.sendNotifyParents(`Payment: Rs.${amt} logged for ${c.name}. Balance: Rs.${c.balance.toFixed(2)}`);
                 found = true;
                 break;
             }
         }
-        if (!found) await this.sock.sendMessage(adminJid, { text: `❌ Customer not found for number: ${phone}` });
+
+        if (!found) await this.sock.sendMessage(replyJid, { text: `❌ Customer not found for number: ${phone}` });
     }
 
     async runMonthlyBilling() {
