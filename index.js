@@ -42,18 +42,18 @@ function calculateBill(customer, papers, year, month) {
     let total = 0;
     const daysInMonth = new Date(year, month, 0).getDate();
     const skips = (customer.skip_days || []).map(d => d.toLowerCase().trim());
-    
+
     for (let d = 1; d <= daysInMonth; d++) {
         const date = new Date(year, month - 1, d);
         const dayName = date.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
         const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-        
+
         if (skips.includes(dayName) || skips.includes(dateString)) continue;
-        
+
         for (const sub of (customer.subscriptions || [])) {
             const paper = papers[sub];
             if (!paper) continue;
-            
+
             let price = typeof paper === 'number' ? paper : paper.weekday;
             if (typeof paper === 'object') {
                 if (dayName === "saturday") price = paper.Saturday || paper.weekday;
@@ -113,7 +113,7 @@ class NewspaperBot {
 
         const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
         const { version } = await fetchLatestBaileysVersion();
-        
+
         this.sock = makeWASocket({
             version,
             auth: state,
@@ -137,7 +137,7 @@ class NewspaperBot {
 
     handleConnectionUpdate(update) {
         const { connection, lastDisconnect, qr } = update;
-        
+
         if (qr) {
             console.log('\n>>> NEW QR CODE GENERATED - SCAN IT! <<<');
             qrcode.generate(qr, { small: true });
@@ -147,7 +147,7 @@ class NewspaperBot {
             const error = lastDisconnect?.error;
             const code = error?.output?.statusCode;
             console.log(`Connection dropped. Code: ${code}. Reason: ${error?.message || 'Unknown'}`);
-            
+
             // Calculate backoff delay: 3s, 6s, 12s, 24s, max 60s
             const baseDelay = code === 405 ? 20000 : 3000;
             const delay = Math.min(baseDelay * Math.pow(2, this.reconnectAttempt), 60000);
@@ -173,15 +173,15 @@ class NewspaperBot {
 
     async handleMessages({ messages, type }) {
         console.log(`[DEBUG] Upsert Type: ${type}. Message count: ${messages.length}`);
-        
+
         for (const msg of messages) {
             try {
                 if (!msg.message) continue;
-                
+
                 let content = msg.message;
                 if (content.deviceSentMessage) content = content.deviceSentMessage.message || content;
                 if (content.viewOnceMessageV2) content = content.viewOnceMessageV2.message;
-                
+
                 const text = content.conversation || content.extendedTextMessage?.text || content.imageMessage?.caption || "";
                 if (!text) continue;
 
@@ -191,18 +191,18 @@ class NewspaperBot {
                 if (msg.key.fromMe) continue; // Stop here for our own outgoing messages so we don't process them as commands
 
                 const { config } = loadData();
-                
+
                 // Authorization Check
                 const isP1 = config.parent_number_1 && sender.includes(config.parent_number_1);
                 const isP2 = config.parent_number_2 && sender.includes(config.parent_number_2);
                 const isAllowedLid = sender.includes('@lid') && (config.allowed_lids || []).some(lid => sender.includes(lid));
                 const isAdmin = sender.includes(config.admin_number) || isP1 || isP2 || isAllowedLid;
-                
+
                 if (!isAdmin) {
                     console.log(`[DEBUG] Message rejected: Not authorized.`);
                     continue;
                 }
-                
+
                 await this.processCommand(msg, text, sender);
             } catch (error) {
                 console.error('Error handling message:', error);
@@ -214,7 +214,7 @@ class NewspaperBot {
         console.log(`[DEBUG] processCommand started for text: ${text}`);
         const args = text.trim().split(/\s+/);
         const cmd = args[0].toLowerCase();
-        
+
         console.log(`[DEBUG] Detected command: ${cmd}`);
 
         const { config } = loadData();
@@ -236,6 +236,8 @@ class NewspaperBot {
             } else {
                 await this.sock.sendMessage(adminJid, { text: "Ledger is empty/missing." });
             }
+        } else if (cmd === '!customers') {
+            await this.cmdCustomers(adminJid);
         } else if (cmd === '!restart') {
             await this.sock.sendMessage(adminJid, { text: "🔄 Restarting bot..." });
             setTimeout(() => process.exit(0), 1500);
@@ -267,7 +269,10 @@ _Example:_ !paid 9882218035 500
 Manually send reminder messages to all customers with outstanding balances.
 
 *!report*
-Get the ledger.csv file with all transaction history.
+Get the transaction ledger.csv file.
+
+*!customers*
+Get full customer ledger with balances, subscriptions, and last payment date.
 
 *!restart*
 Restart the bot process remotely.
@@ -285,8 +290,65 @@ Show this message.`;
 
     async sendNotifyParents(msgText) {
         const { config } = loadData();
-        if (config.parent_number_1) await this.sock.sendMessage(this.formatPhoneToJid(config.parent_number_1), { text: msgText }).catch(()=>{});
-        if (config.parent_number_2) await this.sock.sendMessage(this.formatPhoneToJid(config.parent_number_2), { text: msgText }).catch(()=>{});
+        if (config.parent_number_1) await this.sock.sendMessage(this.formatPhoneToJid(config.parent_number_1), { text: msgText }).catch(() => { });
+        if (config.parent_number_2) await this.sock.sendMessage(this.formatPhoneToJid(config.parent_number_2), { text: msgText }).catch(() => { });
+    }
+
+    async cmdCustomers(adminJid) {
+        const { customers, papers } = loadData();
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1;
+        const currentYear = now.getFullYear();
+        const MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        // Read ledger.csv to find last payment date per customer
+        const lastPayments = {};
+        if (fs.existsSync('ledger.csv')) {
+            const lines = fs.readFileSync('ledger.csv', 'utf8').split('\n').slice(1); // skip header
+            for (const line of lines) {
+                if (!line.trim()) continue;
+                const parts = line.match(/"([^"]*)"/g);
+                if (!parts || parts.length < 5) continue;
+                const date = parts[0].replace(/"/g, '');
+                const name = parts[2].replace(/"/g, '');
+                const type = parts[4].replace(/"/g, '');
+                if (type === 'Payment') {
+                    lastPayments[name] = date;
+                }
+            }
+        }
+
+        // Build CSV
+        let csv = '"Name","Phone","Subscriptions","Skip Days","Current Month Bill (' + MONTH_NAMES[currentMonth] + ')","Outstanding Balance","Last Payment Date"\n';
+
+        for (const c of customers) {
+            const subNames = (c.subscriptions || []).map(code => {
+                const p = papers[code];
+                return p && p.name ? p.name : code;
+            }).join(', ');
+
+            const skipDays = (c.skip_days || []).join(', ') || 'None';
+            const monthBill = calculateBill(c, papers, currentYear, currentMonth);
+            const balance = c.balance || 0;
+            const lastPaid = lastPayments[c.name] || 'Never';
+            const phone = String(c.phone).replace('+91', '');
+
+            csv += `"${c.name}","${phone}","${subNames}","${skipDays}","${monthBill.toFixed(2)}","${balance.toFixed(2)}","${lastPaid}"\n`;
+        }
+
+        // Write temp file and send
+        const fileName = `customers_${MONTH_NAMES[currentMonth]}_${currentYear}.csv`;
+        const filePath = `./${fileName}`;
+        fs.writeFileSync(filePath, csv);
+
+        await this.sock.sendMessage(adminJid, {
+            document: fs.readFileSync(filePath),
+            mimetype: 'text/csv',
+            fileName: fileName
+        });
+
+        // Clean up temp file
+        try { fs.unlinkSync(filePath); } catch (e) { /* ignore */ }
     }
 
     async cmdInvoice(msg, text, sender) {
@@ -318,9 +380,9 @@ Show this message.`;
         const customer = customers.find(c => c.phone.includes(phone));
         const name = customer ? customer.name : "Customer";
         const prevBal = customer ? (customer.balance || 0) : 0;
-        
+
         console.log(`[DEBUG] Customer: ${name}. PrevBal: ${prevBal}`);
-        
+
         let currentBill = 0;
         for (const m of monthsRaw) {
             const monthBill = calculateBill({ subscriptions: subs, skip_days: skips }, papers, year, m);
@@ -360,7 +422,7 @@ Show this message.`;
             .replace(/{upi_link}/g, upi);
 
         let payload = { text: out };
-        
+
         if (config.qr_image_path && fs.existsSync(config.qr_image_path)) {
             console.log(`[DEBUG] Attaching QR image from ${config.qr_image_path}`);
             payload = { image: fs.readFileSync(config.qr_image_path), caption: out, mimetype: 'image/jpeg' };
@@ -375,37 +437,37 @@ Show this message.`;
             console.log(`[DEBUG] onWhatsApp result for ${jid}: ${JSON.stringify(onWA)}`);
             if (!onWA || !onWA.exists) {
                 const adminJid = this.formatPhoneToJid(config.admin_number);
-                await this.sock.sendMessage(adminJid, { text: `❌ Number ${phone} is NOT on WhatsApp. Message not sent.` }).catch(()=>{});
+                await this.sock.sendMessage(adminJid, { text: `❌ Number ${phone} is NOT on WhatsApp. Message not sent.` }).catch(() => { });
                 console.log(`[DEBUG] Number ${jid} does not exist on WhatsApp. Aborting.`);
                 return;
             }
 
             console.log(`[DEBUG] Sending 'composing' presence to ${jid}...`);
-            await this.sock.sendPresenceUpdate('composing', jid).catch(()=>{});
+            await this.sock.sendPresenceUpdate('composing', jid).catch(() => { });
             const delayMs = Math.floor(Math.random() * 2000) + 2000;
             await new Promise(r => setTimeout(r, delayMs));
 
             console.log(`[DEBUG] Awaiting sendMessage to ${jid}...`);
             const sendResult = await this.sock.sendMessage(jid, payload);
             console.log(`[DEBUG] sendMessage to ${jid} FULL RESULT: ${JSON.stringify(sendResult?.status)} | msgId: ${sendResult?.key?.id}`);
-            
+
             if (customer) {
                 customer.balance = totalDue;
                 saveCustomers(customers);
                 logTransaction(name, phone, `Custom Invoice (${monthName})`, currentBill.toFixed(2), totalDue.toFixed(2));
             }
-            
+
             const adminJid = this.formatPhoneToJid(config.admin_number);
-            await this.sock.sendPresenceUpdate('composing', adminJid).catch(()=>{});
+            await this.sock.sendPresenceUpdate('composing', adminJid).catch(() => { });
             await new Promise(r => setTimeout(r, 1000));
-            
+
             console.log(`[DEBUG] Awaiting confirmation sendMessage to ${adminJid}...`);
             const confirmResult = await this.sock.sendMessage(adminJid, { text: `✅ Invoice sent to ${name} (${phone}) for ₹${totalDue.toFixed(2)}\nStatus: ${sendResult?.status} | MsgId: ${sendResult?.key?.id}` }, { quoted: msg });
             console.log(`[DEBUG] Confirmation result: ${JSON.stringify(confirmResult?.status)}}`);
         } catch (e) {
             console.log(`[DEBUG] Error inside try-catch: ${e.message}`);
             const adminJid = this.formatPhoneToJid(config.admin_number);
-            await this.sock.sendMessage(adminJid, { text: `❌ Failed sending to ${phone}: ${e.message}` }, { quoted: msg }).catch(()=>{});
+            await this.sock.sendMessage(adminJid, { text: `❌ Failed sending to ${phone}: ${e.message}` }, { quoted: msg }).catch(() => { });
         }
     }
 
@@ -414,7 +476,7 @@ Show this message.`;
         const adminJid = this.formatPhoneToJid(config.admin_number);
 
         if (args.length < 3) return this.sock.sendMessage(adminJid, { text: "Format: !paid <phone> <amount>" });
-        
+
         const phone = args[1];
         const amt = parseFloat(args[2]);
         if (isNaN(amt)) return this.sock.sendMessage(adminJid, { text: "Invalid amount." });
@@ -427,7 +489,7 @@ Show this message.`;
                 c.balance = Math.max(0, (c.balance || 0) - amt);
                 saveCustomers(customers);
                 logTransaction(c.name, c.phone, "Payment", amt.toFixed(2), c.balance.toFixed(2));
-                
+
                 await this.sock.sendMessage(adminJid, { text: `✅ Logged Rs.${amt} for ${c.name}. New balance: Rs.${c.balance.toFixed(2)}` });
                 await this.sendNotifyParents(`Payment: Rs.${amt} logged for ${c.name}. Balance: Rs.${c.balance.toFixed(2)}`);
                 found = true;
@@ -439,7 +501,7 @@ Show this message.`;
 
     async runMonthlyBilling() {
         if (!this.sock) return;
-        
+
         const now = new Date();
         const date = new Date(now.getFullYear(), now.getMonth() - 1, 1);
         const m = date.getMonth() + 1;
@@ -473,7 +535,7 @@ Show this message.`;
 
             let payload = { text: msg };
             if (config.qr_image_path && fs.existsSync(config.qr_image_path)) {
-                payload = { image: fs.readFileSync(config.qr_image_path), caption: msg };
+                payload = { image: fs.readFileSync(config.qr_image_path), caption: msg, mimetype: 'image/jpeg' };
             }
 
             try {
@@ -514,7 +576,7 @@ Show this message.`;
 
             let payload = { text: msg };
             if (config.qr_image_path && fs.existsSync(config.qr_image_path)) {
-                payload = { image: fs.readFileSync(config.qr_image_path), caption: msg };
+                payload = { image: fs.readFileSync(config.qr_image_path), caption: msg, mimetype: 'image/jpeg' };
             }
 
             try {
