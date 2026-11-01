@@ -237,7 +237,7 @@ class NewspaperBot {
                 await this.sock.sendMessage(adminJid, { text: "Ledger is empty/missing." });
             }
         } else if (cmd === '!customers') {
-            await this.cmdCustomers(adminJid);
+            await this.cmdCustomers();
         } else if (cmd === '!restart') {
             await this.sock.sendMessage(adminJid, { text: "🔄 Restarting bot..." });
             setTimeout(() => process.exit(0), 1500);
@@ -269,10 +269,7 @@ _Example:_ !paid 9882218035 500
 Manually send reminder messages to all customers with outstanding balances.
 
 *!report*
-Get the transaction ledger.csv file.
-
-*!customers*
-Get full customer ledger with balances, subscriptions, and last payment date.
+Get the ledger.csv file with all transaction history.
 
 *!restart*
 Restart the bot process remotely.
@@ -292,63 +289,6 @@ Show this message.`;
         const { config } = loadData();
         if (config.parent_number_1) await this.sock.sendMessage(this.formatPhoneToJid(config.parent_number_1), { text: msgText }).catch(() => { });
         if (config.parent_number_2) await this.sock.sendMessage(this.formatPhoneToJid(config.parent_number_2), { text: msgText }).catch(() => { });
-    }
-
-    async cmdCustomers(adminJid) {
-        const { customers, papers } = loadData();
-        const now = new Date();
-        const currentMonth = now.getMonth() + 1;
-        const currentYear = now.getFullYear();
-        const MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
-        // Read ledger.csv to find last payment date per customer
-        const lastPayments = {};
-        if (fs.existsSync('ledger.csv')) {
-            const lines = fs.readFileSync('ledger.csv', 'utf8').split('\n').slice(1); // skip header
-            for (const line of lines) {
-                if (!line.trim()) continue;
-                const parts = line.match(/"([^"]*)"/g);
-                if (!parts || parts.length < 5) continue;
-                const date = parts[0].replace(/"/g, '');
-                const name = parts[2].replace(/"/g, '');
-                const type = parts[4].replace(/"/g, '');
-                if (type === 'Payment') {
-                    lastPayments[name] = date;
-                }
-            }
-        }
-
-        // Build CSV
-        let csv = '"Name","Phone","Subscriptions","Skip Days","Current Month Bill (' + MONTH_NAMES[currentMonth] + ')","Outstanding Balance","Last Payment Date"\n';
-
-        for (const c of customers) {
-            const subNames = (c.subscriptions || []).map(code => {
-                const p = papers[code];
-                return p && p.name ? p.name : code;
-            }).join(', ');
-
-            const skipDays = (c.skip_days || []).join(', ') || 'None';
-            const monthBill = calculateBill(c, papers, currentYear, currentMonth);
-            const balance = c.balance || 0;
-            const lastPaid = lastPayments[c.name] || 'Never';
-            const phone = String(c.phone).replace('+91', '');
-
-            csv += `"${c.name}","${phone}","${subNames}","${skipDays}","${monthBill.toFixed(2)}","${balance.toFixed(2)}","${lastPaid}"\n`;
-        }
-
-        // Write temp file and send
-        const fileName = `customers_${MONTH_NAMES[currentMonth]}_${currentYear}.csv`;
-        const filePath = `./${fileName}`;
-        fs.writeFileSync(filePath, csv);
-
-        await this.sock.sendMessage(adminJid, {
-            document: fs.readFileSync(filePath),
-            mimetype: 'text/csv',
-            fileName: fileName
-        });
-
-        // Clean up temp file
-        try { fs.unlinkSync(filePath); } catch (e) { /* ignore */ }
     }
 
     async cmdInvoice(msg, text, sender) {
@@ -487,6 +427,7 @@ Show this message.`;
         for (let c of customers) {
             if (c.phone.includes(phone)) {
                 c.balance = Math.max(0, (c.balance || 0) - amt);
+                c.last_payment_date = new Date().toISOString().split('T')[0];
                 saveCustomers(customers);
                 logTransaction(c.name, c.phone, "Payment", amt.toFixed(2), c.balance.toFixed(2));
 
@@ -497,6 +438,55 @@ Show this message.`;
             }
         }
         if (!found) await this.sock.sendMessage(adminJid, { text: `❌ Customer not found for number: ${phone}` });
+    }
+
+    async cmdCustomers() {
+        const { config, customers, papers } = loadData();
+        const adminJid = this.formatPhoneToJid(config.admin_number);
+        const now = new Date();
+        const month = now.getMonth() + 1;
+        const year = now.getFullYear();
+        const MONTH_NAMES = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        // CSV header
+        let csv = '"Name","Phone","Newspapers","Skip Days","Current Month Bill","Outstanding Balance","Total Owed","Last Payment Date"\n';
+
+        let totalOwed = 0;
+        let totalThisMonth = 0;
+
+        for (const c of customers) {
+            // Map subscription codes to full names
+            const paperNames = (c.subscriptions || []).map(code => {
+                const p = papers[code];
+                return p && typeof p === 'object' && p.name ? p.name : code;
+            }).join(', ');
+
+            const skips = (c.skip_days || []).join(', ');
+            const monthBill = calculateBill(c, papers, year, month);
+            const balance = c.balance || 0;
+            const total = monthBill + balance;
+            const lastPaid = c.last_payment_date || 'Never';
+
+            totalThisMonth += monthBill;
+            totalOwed += balance;
+
+            csv += `"${c.name}","${c.phone}","${paperNames}","${skips}","${monthBill.toFixed(2)}","${balance.toFixed(2)}","${total.toFixed(2)}","${lastPaid}"\n`;
+        }
+
+        // Add summary row
+        csv += `\n"TOTAL","","","","${totalThisMonth.toFixed(2)}","${totalOwed.toFixed(2)}","${(totalThisMonth + totalOwed).toFixed(2)}",""\n`;
+
+        const fileName = `customers_${MONTH_NAMES[month]}_${year}.csv`;
+        fs.writeFileSync(fileName, csv);
+
+        await this.sock.sendMessage(adminJid, {
+            document: fs.readFileSync(fileName),
+            mimetype: 'text/csv',
+            fileName: fileName
+        });
+
+        // Clean up temp file
+        fs.unlinkSync(fileName);
     }
 
     async runMonthlyBilling() {
@@ -535,7 +525,7 @@ Show this message.`;
 
             let payload = { text: msg };
             if (config.qr_image_path && fs.existsSync(config.qr_image_path)) {
-                payload = { image: fs.readFileSync(config.qr_image_path), caption: msg, mimetype: 'image/jpeg' };
+                payload = { image: fs.readFileSync(config.qr_image_path), caption: msg };
             }
 
             try {
@@ -572,11 +562,12 @@ Show this message.`;
                 .replace(/{name}/g, c.name)
                 .replace(/{total_due}/g, bal.toFixed(2))
                 .replace(/{upi_id}/g, config.upi_id)
+                .replace(/{upi_id}/g, config.upi_id)
                 .replace(/{upi_link}/g, upi);
 
             let payload = { text: msg };
             if (config.qr_image_path && fs.existsSync(config.qr_image_path)) {
-                payload = { image: fs.readFileSync(config.qr_image_path), caption: msg, mimetype: 'image/jpeg' };
+                payload = { image: fs.readFileSync(config.qr_image_path), caption: msg };
             }
 
             try {
